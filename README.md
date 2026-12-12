@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Using zustand
+is state management 
 
-## Getting Started
+## useFetch 
+this is file 
+<code>/stores/useFetch</code>
+``` ts
+import { fetchApi } from "@/lib/fetchApi";
+import { create } from "zustand";
 
-First, run the development server:
+export interface Post {
+  id: number;
+  title: string;
+  body: string;
+}
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+interface FetchState {
+  posts: Post[];
+  isLoading: boolean;
+  error: string | null;
+  loadFetchData: () => Promise<void>;
+}
+
+export const useFetch = create<FetchState>((set) => ({
+  posts: [],
+  isLoading: false,
+  error: null,
+  loadFetchData: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const posts = await fetchApi<Post[]>(
+        "https://jsonplaceholder.typicode.com/posts?_limit=5",
+      );
+      set({ posts, isLoading: false });
+    } catch (error) {
+      set({
+        isLoading: false,
+        error: error instanceof Error ? error.message : "Failed to fetch data",
+      });
+    }
+  },
+}));
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## image 
+![image](./public/screen.jpg)
